@@ -55,6 +55,31 @@
     });
   }
 
+  /* Sottomenu: apertura con il pulsante (tastiera e touch), chiusura con Esc o clic fuori */
+  const subs = [...document.querySelectorAll('.hc-has-sub')];
+  const closeSubs = (except) => subs.forEach((li) => {
+    if (li === except) return;
+    li.classList.remove('is-open');
+    li.querySelector('.hc-sub-toggle').setAttribute('aria-expanded', 'false');
+  });
+  subs.forEach((li) => {
+    const btn = li.querySelector('.hc-sub-toggle');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !li.classList.contains('is-open');
+      closeSubs(li);
+      li.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    li.addEventListener('focusout', (e) => { if (!li.contains(e.relatedTarget) && window.innerWidth > 1260) { li.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); } });
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.hc-has-sub')) closeSubs(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = subs.find((li) => li.classList.contains('is-open'));
+    if (open) { closeSubs(); open.querySelector('.hc-sub-toggle').focus(); e.stopImmediatePropagation(); }
+  });
+
   /* Collage: le foto scorrono appena, a velocità diverse */
   const drift = [...document.querySelectorAll('[data-hc-drift]')];
   if (drift.length && !reduce) {
